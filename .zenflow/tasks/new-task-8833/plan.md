@@ -8,6 +8,7 @@
 ## Workflow Steps
 
 ### [ ] Step: Investigation and Planning
+<!-- chat-id: fcc43175-e7ab-4bd0-acc3-4593baa6d3b5 -->
 
 Analyze the bug report and design a solution.
 
