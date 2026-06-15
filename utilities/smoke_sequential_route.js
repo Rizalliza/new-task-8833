@@ -72,9 +72,10 @@ async function main() {
     b_step_from: 'USDC',
     b_step_to: 'BNB',
     c_step_from: 'BNB',
-    c_step_to: 'BTC',
+    c_step_to: 'USDT',
     startAsset: 'USDT',
     startAmount: 1,
+    minNetProfitPct: 0.1,
     venueConfig: { a: 'binance', b: 'pancakeswap', c: 'binance' }
   };
 
@@ -107,42 +108,43 @@ async function main() {
     },
     c: {
       _venue: 'binance',
-      s: 'BNBBTC',
+      s: 'BNBUSDT',
       stepFrom: 'BNB',
-      stepTo: 'BTC',
-      b: '0.00956790',
-      a: '0.00956890',
-      rate: 0.0095679,
+      stepTo: 'USDT',
+      b: '620.00000000',
+      a: '620.01000000',
+      rate: 620,
       tradeInfo: { side: 'SELL' }
     }
   };
 
   const legs = orchestrator._buildLegs(route, liveRate);
-  const preflight = await orchestrator._simulateLegs('USDT>USDC>BNB>BTC', legs);
+  const preflight = await orchestrator._simulateLegs('USDT>USDC>BNB>USDT', legs);
 
   assert.strictEqual(preflight.length, 3);
   nearlyEqual(preflight[0].inputAmount, 1, 1e-12);
   nearlyEqual(preflight[0].simulatedOutput, 0.9997, 1e-12);
-  nearlyEqual(preflight[1].inputAmount, 0.9997, 1e-12);
-  nearlyEqual(preflight[1].simulatedOutput, 0.00161999995417, 1e-14);
-  nearlyEqual(preflight[2].inputAmount, 0.00162, 1e-12);
-  nearlyEqual(preflight[2].simulatedOutput, 0.000015499998, 1e-12);
+  nearlyEqual(preflight[0].postFeeOutput, 0.998950225, 1e-12);
+  nearlyEqual(preflight[1].inputAmount, 0.99895022, 1e-12);
+  nearlyEqual(preflight[1].simulatedOutput, 0.001618784946101942, 1e-14);
+  nearlyEqual(preflight[2].inputAmount, 0.00161878, 1e-12);
+  nearlyEqual(preflight[2].simulatedOutput, 1.0036436, 1e-12);
 
   assert.strictEqual(legs[0].order.quantity, '1');
-  assert.strictEqual(legs[1].order.amountIn, '0.9997');
-  assert.strictEqual(legs[2].order.quantity, '0.00162');
+  assert.strictEqual(legs[1].order.amountIn, '0.99895022');
+  assert.strictEqual(legs[2].order.quantity, '0.00161878');
 
   await orchestrator.executeRoute(route, liveRate);
 
   assert.strictEqual(executedOrders.length, 3);
   assert.strictEqual(executedOrders[0].order.quantity, '1');
-  assert.strictEqual(executedOrders[1].order.amountIn, '0.9997');
-  assert.strictEqual(executedOrders[2].order.quantity, '0.00162');
+  assert.strictEqual(executedOrders[1].order.amountIn, '0.99895022');
+  assert.strictEqual(executedOrders[2].order.quantity, '0.00161878');
   assert.strictEqual(pnlRecords[0].fundingMode, 'sequential_chained_leg_outputs');
   assert.strictEqual(pnlRecords[0].status, 'success');
 
   console.log(JSON.stringify({
-    route: 'USDT>USDC>BNB>BTC',
+    route: 'USDT>USDC>BNB>USDT',
     fundingMode: pnlRecords[0].fundingMode,
     preflight: preflight.map(result => ({
       leg: result.legIndex + 1,
