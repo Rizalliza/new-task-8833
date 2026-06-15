@@ -1,0 +1,8 @@
+.keys
+.env
+conf.ini
+.DS_Store
+node_modules/
+new-task-8833/
+log/
+reports/
